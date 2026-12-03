@@ -19,10 +19,8 @@ fi
 export GPG_TTY=$(tty)
 export EDITOR=vim
 
-export PATH="$PATH:$HOME/.local/bin"
-
 # Load dotfiles
-[[ -s "$HOME/.secrets" ]] && source "$HOME/.secrets"
+[[ -s "$HOME/.bash_secrets" ]] && source "$HOME/.bash_secrets"
 [[ -s "$HOME/.bash_exports" ]] && source "$HOME/.bash_exports"
 [[ -s "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -s "$HOME/.bash_functions" ]] && source "$HOME/.bash_functions"
@@ -45,3 +43,15 @@ fi
 unset __conda_setup
 # <<< conda initialize <<<
 
+
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -C
+# <<< grok installer <<<
+
+# >>> dotnet (shared SDK 10 + runtimes 8/10 side by side, for Serena's C# language server) >>>
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
+# <<< dotnet <<<
+export PATH="$HOME/.local/bin:$PATH"

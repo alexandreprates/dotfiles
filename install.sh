@@ -118,7 +118,8 @@ setup_repository() {
     # Check if git is installed
     if ! command -v git >/dev/null 2>&1; then
         print_warning "Git is not installed. Falling back to ZIP download..."
-        return download_zip_repository
+        download_zip_repository
+        return
     fi
 
     # If directory already exists and is a git repo, update it
@@ -129,7 +130,7 @@ setup_repository() {
         # Check if we have uncommitted changes
         if ! git diff-index --quiet HEAD --; then
             print_warning "You have uncommitted changes in $target_dir"
-            read -p "Do you want to stash them and continue? (y/N): " -n 1 -r
+            read -p "Do you want to stash them and continue? (y/N): " -n 1 -r </dev/tty
             echo
             if [[ $REPLY =~ ^[Yy]$ ]]; then
                 git stash push -m "Stashed by install script on $(date)"
@@ -149,11 +150,12 @@ setup_repository() {
     elif [[ -d "$target_dir" ]] && [[ ! -d "$target_dir/.git" ]]; then
         # Directory exists but is not a git repo - likely from previous ZIP download
         print_warning "Directory $target_dir exists but is not a git repository"
-        read -p "Do you want to remove it and download fresh? (y/N): " -n 1 -r
+        read -p "Do you want to remove it and download fresh? (y/N): " -n 1 -r </dev/tty
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
             rm -rf "$target_dir"
-            return download_zip_repository
+            download_zip_repository
+            return
         else
             print_error "Cannot continue with existing non-git directory"
             return 1
@@ -175,26 +177,29 @@ setup_repository() {
     return 0
 }
 
+normalize_name() {
+  local s="$1"
+  s="${s,,}"
+  printf '%s' "$s" |
+    LC_ALL=C sed -E 's/[^a-z0-9]+/_/g; s/^_+|_+$//g'
+}
+
 # Function to detect operating system
 detect_os() {
     local os_name
+    local distro_id=""
 
     if [[ "$OSTYPE" == "darwin"* ]]; then
         os_name="mac"
     elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
-        # Check if we're on a desktop environment or server
-        if command -v gnome-session >/dev/null 2>&1 || command -v cinnamon >/dev/null 2>&1; then
-            # Desktop environment detected, check which one
-            if command -v cinnamon >/dev/null 2>&1; then
-                os_name="cinnamon"
-            elif command -v i3 >/dev/null 2>&1 || [[ "$XDG_CURRENT_DESKTOP" == "i3" ]]; then
-                os_name="i3"
-            else
-                # Default to cinnamon for other desktop environments
-                os_name="cinnamon"
-            fi
-        else
-            # No desktop environment, assume server
+        if [[ -f /etc/os-release ]]; then
+            # shellcheck disable=SC1091
+            source /etc/os-release
+            distro_name="${NAME:-}"
+        fi
+        os_name=$(normalize_name "$distro_name")
+
+        if [[ "$os_name" == *"ubuntu"* ]] || dpkg -s ubuntu-desktop >/dev/null 2>&1; then
             os_name="ubuntu_server"
         fi
     else
@@ -335,7 +340,8 @@ main() {
 
     run_configuration "$target_flavor"
 
-    [[ -f "$HOME/.secrets" ]] && touch "$HOME/.secrets"
+    # Ensure the local secrets file sourced by the shell configs exists
+    [[ -e "$HOME/.bash_secrets" ]] || touch "$HOME/.bash_secrets"
 }
 
 # Show help
