@@ -118,7 +118,8 @@ setup_repository() {
     # Check if git is installed
     if ! command -v git >/dev/null 2>&1; then
         print_warning "Git is not installed. Falling back to ZIP download..."
-        return download_zip_repository
+        download_zip_repository
+        return
     fi
 
     # If directory already exists and is a git repo, update it
@@ -129,7 +130,7 @@ setup_repository() {
         # Check if we have uncommitted changes
         if ! git diff-index --quiet HEAD --; then
             print_warning "You have uncommitted changes in $target_dir"
-            read -p "Do you want to stash them and continue? (y/N): " -n 1 -r
+            read -p "Do you want to stash them and continue? (y/N): " -n 1 -r </dev/tty
             echo
             if [[ $REPLY =~ ^[Yy]$ ]]; then
                 git stash push -m "Stashed by install script on $(date)"
@@ -149,11 +150,12 @@ setup_repository() {
     elif [[ -d "$target_dir" ]] && [[ ! -d "$target_dir/.git" ]]; then
         # Directory exists but is not a git repo - likely from previous ZIP download
         print_warning "Directory $target_dir exists but is not a git repository"
-        read -p "Do you want to remove it and download fresh? (y/N): " -n 1 -r
+        read -p "Do you want to remove it and download fresh? (y/N): " -n 1 -r </dev/tty
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
             rm -rf "$target_dir"
-            return download_zip_repository
+            download_zip_repository
+            return
         else
             print_error "Cannot continue with existing non-git directory"
             return 1
@@ -338,7 +340,8 @@ main() {
 
     run_configuration "$target_flavor"
 
-    [[ -f "$HOME/.secrets" ]] && touch "$HOME/.secrets"
+    # Ensure the secrets file sourced by the mac zshrc exists
+    [[ -e "$HOME/.secrets" ]] || touch "$HOME/.secrets"
 }
 
 # Show help

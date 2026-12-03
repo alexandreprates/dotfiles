@@ -1,4 +1,4 @@
-#/usr/bin/env bash
+#!/usr/bin/env bash
 
 # Define the current flavor based on the script directory
 CURRENT_FLAVOR=$(basename "$(dirname "$(readlink -f "$0")")")
@@ -28,11 +28,13 @@ create_link() {
 
 install_bw() {
     echo "Installing Bitwarden CLI..." </dev/tty
-    curl -L "https://bitwarden.com/download/?app=cli&platform=linux" --output bw.zip
-    mkdir bw_temp
-    unzip bw.zip -d ./bw_temp/
-    mv ./bw_temp/bw ./.local/bin/bw
-    rm -rf bw.zip bw_temp
+    local tmp_dir
+    tmp_dir=$(mktemp -d)
+    curl -fL "https://bitwarden.com/download/?app=cli&platform=linux" --output "$tmp_dir/bw.zip"
+    unzip -o "$tmp_dir/bw.zip" -d "$tmp_dir"
+    mkdir -p "$HOME/.local/bin"
+    install -m 755 "$tmp_dir/bw" "$HOME/.local/bin/bw"
+    rm -rf "$tmp_dir"
     echo "Bitwarden CLI installed successfully." </dev/tty
 }
 
@@ -49,24 +51,18 @@ echo "Creating symlinks..."
 # Change to dotfiles directory to ensure proper path resolution
 cd "$DOTFILES_DIR"
 
-for SOURCE in $(find "$DOTFILES_DIR/flavors/$CURRENT_FLAVOR/home" -type f); do
+while IFS= read -r -d '' SOURCE; do
     # Get the relative path from the home directory
     RELATIVE_PATH="${SOURCE#$DOTFILES_DIR/flavors/$CURRENT_FLAVOR/home/}"
 
     # Convert underscore prefix to dot prefix for dotfiles
     DESTINATION_FILE=$(echo "$RELATIVE_PATH" | sed 's/^_/\./')
 
-    # Build the full destination path
+    # Build the full destination path (always under $HOME, no sudo needed)
     DESTINATION="$HOME/$DESTINATION_FILE"
 
-    if [[ $DESTINATION =~ ^$HOME ]]; then
-        PREFIX=""
-    else
-        PREFIX="sudo"
-    fi
-
-    create_link "$PREFIX" "$SOURCE" "$DESTINATION"
-done
+    create_link "" "$SOURCE" "$DESTINATION"
+done < <(find "$DOTFILES_DIR/flavors/$CURRENT_FLAVOR/home" -type f -print0)
 touch "$HOME/.bash_secrets"
 
 sudo apt update

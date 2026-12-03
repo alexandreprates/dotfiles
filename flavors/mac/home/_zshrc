@@ -19,8 +19,6 @@ fi
 export GPG_TTY=$(tty)
 export EDITOR=vim
 
-export PATH="$PATH:$HOME/.local/bin"
-
 # Load dotfiles
 [[ -s "$HOME/.secrets" ]] && source "$HOME/.secrets"
 [[ -s "$HOME/.bash_exports" ]] && source "$HOME/.bash_exports"
@@ -56,5 +54,4 @@ autoload -Uz compinit && compinit -C
 export DOTNET_ROOT="$HOME/.dotnet"
 export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
 # <<< dotnet <<<
-export PATH="$HOME/.local/bin:$PATH"
 export PATH="$HOME/.local/bin:$PATH"

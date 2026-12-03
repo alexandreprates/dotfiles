@@ -1,7 +1,7 @@
 # Autoload conda or venv when changing directories
 cd() {
-  builtin cd $@
-  [ -f .conda_env ] && conda activate $(cat .conda_env)
+  builtin cd "$@" || return
+  [ -f .conda_env ] && conda activate "$(cat .conda_env)"
   [ -d .venv ] && source .venv/bin/activate
   return 0
 }

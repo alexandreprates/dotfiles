@@ -1,4 +1,4 @@
-#/usr/bin/env bash
+#!/usr/bin/env bash
 
 # Define the dotfiles directory
 DOTFILES_DIR="$HOME/.dotfiles"
@@ -38,7 +38,9 @@ sudo xcode-select --switch $(xcode-select -p)
 echo "Install brew"
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' > $HOME/.zprofile
+if ! grep -qs 'brew shellenv' "$HOME/.zprofile"; then
+    echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
+fi
 eval "$(/opt/homebrew/bin/brew shellenv)"
 
 brew update
@@ -56,23 +58,17 @@ echo "Creating symlinks..."
 # Change to dotfiles directory to ensure proper path resolution
 cd "$DOTFILES_DIR"
 
-for SOURCE in $(find "$DOTFILES_DIR/flavors/mac/home" -type f); do
+while IFS= read -r -d '' SOURCE; do
     # Get the relative path from the home directory
     RELATIVE_PATH="${SOURCE#$DOTFILES_DIR/flavors/mac/home/}"
 
     # Convert underscore prefix to dot prefix for dotfiles
     DESTINATION_FILE=$(echo "$RELATIVE_PATH" | sed 's/^_/\./')
 
-    # Build the full destination path
+    # Build the full destination path (always under $HOME, no sudo needed)
     DESTINATION="$HOME/$DESTINATION_FILE"
 
-    if [[ $DESTINATION =~ ^$HOME ]]; then
-        PREFIX=""
-    else
-        PREFIX="sudo"
-    fi
-
-    create_link "$PREFIX" "$SOURCE" "$DESTINATION"
-done
+    create_link "" "$SOURCE" "$DESTINATION"
+done < <(find "$DOTFILES_DIR/flavors/mac/home" -type f -print0)
 
 echo "macOS configuration complete!"

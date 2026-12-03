@@ -15,29 +15,107 @@ backup() {
   echo Created new backup $BACKUP_NAME
 }
 
-md5_rename() {
-    if [ $# -ne 1 ]; then
-        echo "Usage: md5_rename <path>"
+md5-rename() {
+    local prefix=""
+    local filter="*"
+    local target_dir=""
+    local filename basename dirname filehash fileext dest
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --prefix)
+                if [ $# -lt 2 ] || [ -z "$2" ]; then
+                    echo "Error: --prefix requires a value."
+                    return 1
+                fi
+                prefix="$2"
+                shift 2
+                ;;
+            --prefix=*)
+                prefix="${1#--prefix=}"
+                if [ -z "$prefix" ]; then
+                    echo "Error: --prefix requires a value."
+                    return 1
+                fi
+                shift
+                ;;
+            --filter)
+                if [ $# -lt 2 ] || [ -z "$2" ]; then
+                    echo "Error: --filter requires a value."
+                    return 1
+                fi
+                filter="$2"
+                shift 2
+                ;;
+            --filter=*)
+                filter="${1#--filter=}"
+                if [ -z "$filter" ]; then
+                    echo "Error: --filter requires a value."
+                    return 1
+                fi
+                shift
+                ;;
+            --)
+                shift
+                if [ $# -ne 1 ] || [ -n "$target_dir" ]; then
+                    echo "Usage: md5-rename [--prefix <prefix>] [--filter <pattern>] <path>"
+                    return 1
+                fi
+                target_dir="$1"
+                shift
+                ;;
+            -*)
+                echo "Error: unknown option: $1"
+                echo "Usage: md5-rename [--prefix <prefix>] [--filter <pattern>] <path>"
+                return 1
+                ;;
+            *)
+                if [ -n "$target_dir" ]; then
+                    echo "Error: multiple paths provided: '$target_dir' and '$1'."
+                    echo "Usage: md5-rename [--prefix <prefix>] [--filter <pattern>] <path>"
+                    return 1
+                fi
+                target_dir="$1"
+                shift
+                ;;
+        esac
+    done
+
+    if [ -z "$target_dir" ]; then
+        echo "Usage: md5-rename [--prefix <prefix>] [--filter <pattern>] <path>"
         return 1
     fi
-
-    target_dir="$1"
 
     if [ ! -d "$target_dir" ]; then
         echo "Dir '$target_dir' not exists."
         return 1
     fi
 
-    cd "$target_dir" || return 1
+    while IFS= read -r -d '' filename; do
+        basename="${filename##*/}"
+        dirname="${filename%/*}"
+        filehash=$(md5sum -b -- "$filename" | awk '{ print $1 }')
 
-    for filename in *; do
-        # Check for regular file
-        if [ -f "$filename" ]; then
-            filehash=$(md5sum "$filename" | awk '{ print $1 }')
-            fileext="${filename##*.}"
-            mv -v "$filename" "${filehash}.${fileext}"
+        if [[ "$basename" == *.* && "$basename" != .* ]]; then
+            fileext=".${basename##*.}"
+        else
+            fileext=""
         fi
-    done
+
+        dest="${dirname}/${prefix}${filehash}${fileext}"
+
+        if [ "$filename" = "$dest" ]; then
+            echo "Skipping '$filename': already named from its MD5 hash."
+            continue
+        fi
+
+        if [ -e "$dest" ]; then
+            echo "Skipping '$filename': destination '$dest' already exists."
+            continue
+        fi
+
+        mv -v -- "$filename" "$dest"
+    done < <(find "$target_dir" -maxdepth 1 -type f -name "$filter" -print0)
 }
 
 # force all running containers to stop

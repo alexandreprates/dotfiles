@@ -1,1 +1,1 @@
-npm jq zip
+npm jq zip unzip curl

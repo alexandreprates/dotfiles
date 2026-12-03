@@ -1,8 +1,9 @@
 # Autoload conda or venv when changing directories
 cd() {
-  builtin cd $@
-  [ -f .conda_env ] && conda activate $(cat .conda_env)
-  [ -f .venv ] && source .venv/bin/activate
+  builtin cd "$@" || return
+  [ -f .conda_env ] && conda activate "$(cat .conda_env)"
+  [ -d .venv ] && source .venv/bin/activate
+  return 0
 }
 
 md5-rename() {

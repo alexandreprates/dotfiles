@@ -9,5 +9,5 @@ alias git-reset="git reset --soft HEAD~1"
 alias codex!="codex --dangerously-bypass-approvals-and-sandbox"
 alias codex-update="sudo rm -f \$(which codex) && sudo npm install -g @openai/codex"
 alias glados-wake="wakeonlan 22:18:4d:06:36:4f"
-alias videowatermark='/home/alexandreprates/Sources/projects/videowatermark/watermark.sh'
+alias videowatermark="$HOME/Sources/projects/videowatermark/watermark.sh"
 alias claude!='claude --allow-dangerously-skip-permissions'

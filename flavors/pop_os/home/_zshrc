@@ -21,8 +21,8 @@ source $ZSH/oh-my-zsh.sh
 [[ -s "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -s "$HOME/.bash_functions" ]] && source "$HOME/.bash_functions"
 
-  # Enable go2 command
-  [[ -a /home/alexandreprates/.go2dir/go2dir.sh ]] && source /home/alexandreprates/.go2dir/go2dir.sh
+# Enable go2 command
+[[ -s "$HOME/.go2dir/go2dir.sh" ]] && source "$HOME/.go2dir/go2dir.sh"
 
 # Local secrets (kept out of the repository)
 [[ -s "$HOME/.bash_secrets" ]] && source "$HOME/.bash_secrets"
