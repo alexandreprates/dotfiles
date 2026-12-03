@@ -20,7 +20,7 @@ export GPG_TTY=$(tty)
 export EDITOR=vim
 
 # Load dotfiles
-[[ -s "$HOME/.secrets" ]] && source "$HOME/.secrets"
+[[ -s "$HOME/.bash_secrets" ]] && source "$HOME/.bash_secrets"
 [[ -s "$HOME/.bash_exports" ]] && source "$HOME/.bash_exports"
 [[ -s "$HOME/.bash_aliases" ]] && source "$HOME/.bash_aliases"
 [[ -s "$HOME/.bash_functions" ]] && source "$HOME/.bash_functions"

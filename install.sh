@@ -340,8 +340,8 @@ main() {
 
     run_configuration "$target_flavor"
 
-    # Ensure the secrets file sourced by the mac zshrc exists
-    [[ -e "$HOME/.secrets" ]] || touch "$HOME/.secrets"
+    # Ensure the local secrets file sourced by the shell configs exists
+    [[ -e "$HOME/.bash_secrets" ]] || touch "$HOME/.bash_secrets"
 }
 
 # Show help
