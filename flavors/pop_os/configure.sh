@@ -36,6 +36,27 @@ install_bw() {
     echo "Bitwarden CLI installed successfully." </dev/tty
 }
 
+install_uv() {
+    echo "Installing UV..." </dev/tty
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+    source "$HOME/.local/bin/env"
+}
+
+install_ohmyzsh() {
+    echo "Installing Oh My Zsh..." </dev/tty
+    sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+}
+
+install_codex() {
+    echo "Installing OpenAI Codex CLI..." </dev/tty
+    sudo npm install -g @openai/codex
+}
+
+install_go2dir() {
+    echo "Installing Go2Dir..." </dev/tty
+    curl https://raw.githubusercontent.com/alexandreprates/go2dir/master/install | bash
+}
+
 # Check if dotfiles directory exists
 if [ ! -d "$DOTFILES_DIR" ]; then
     echo "Error: Dotfiles directory $DOTFILES_DIR not found!"
@@ -72,13 +93,14 @@ touch "$HOME/.bash_secrets"
 sudo apt update
 sudo apt install -y $(cat "$DOTFILES_DIR/flavors/$CURRENT_FLAVOR/packages.txt")
 
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
-
-sudo npm install -g @openai/codex
-
+install_ohmyzsh
 install_bw
+install_uv
+install_codex
+install_go2dir
 
-echo "Install Go2Dir..."
-curl https://raw.githubusercontent.com/alexandreprates/go2dir/master/install | bash
+# Oh My Zsh installer replaces ~/.zshrc, so restore the dotfiles link
+rm -f "$HOME/.zshrc"
+ln -s "$DOTFILES_DIR/flavors/$CURRENT_FLAVOR/home/_zshrc" "$HOME/.zshrc"
 
 echo "$CURRENT_FLAVOR configuration complete!"

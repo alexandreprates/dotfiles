@@ -23,3 +23,6 @@ source $ZSH/oh-my-zsh.sh
 
   # Enable go2 command
   [[ -a /home/alexandreprates/.go2dir/go2dir.sh ]] && source /home/alexandreprates/.go2dir/go2dir.sh
+
+# Local secrets (kept out of the repository)
+[[ -s "$HOME/.bash_secrets" ]] && source "$HOME/.bash_secrets"
